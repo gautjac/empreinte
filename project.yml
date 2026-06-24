@@ -1,0 +1,95 @@
+name: Empreinte
+options:
+  bundleIdPrefix: app.atelier
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: fr
+
+# FR-first, bilingual FR + EN. fr is the development/fallback language.
+knownRegions:
+  - fr
+  - en
+  - Base
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: "9WZ66DZ69J"
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+targets:
+  Empreinte:
+    type: application
+    # iOS-only: the signature feature is ARKit world-tracking + ARWorldMap
+    # relocalization, which exists only on iOS/iPadOS.
+    supportedDestinations: [iOS]
+    deploymentTarget:
+      iOS: "17.0"
+    sources:
+      - path: Sources
+    info:
+      path: Sources/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Empreinte
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        CFBundleLocalizations:
+          - fr
+          - en
+        LSApplicationCategoryType: public.app-category.utilities
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        NSCameraUsageDescription: "Empreinte se sert de la caméra pour mesurer ton espace en réalité augmentée. Tout reste sur l'appareil — rien n'est envoyé ailleurs."
+        UIRequiredDeviceCapabilities:
+          - arkit
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        "UISupportedInterfaceOrientations~ipad":
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.atelier.empreinte
+        # iPhone + iPad.
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_PREVIEWS: YES
+
+  EmpreinteTests:
+    type: bundle.unit-test
+    # Pure-logic tests: distance math, unit conversion/formatting, export
+    # rendering, store round-tripping. No AR session, so they run on the
+    # simulator with no device.
+    supportedDestinations: [iOS]
+    deploymentTarget:
+      iOS: "17.0"
+    sources:
+      - path: Tests
+    dependencies:
+      - target: Empreinte
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.atelier.empreinte.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Empreinte:
+    build:
+      targets:
+        Empreinte: all
+        EmpreinteTests: [test]
+    test:
+      targets:
+        - EmpreinteTests
